@@ -1,0 +1,12 @@
+{
+  "empresa": "NovaCore BPO",
+  "cliente": "Kestrel Telecom",
+  "supervisores_demo": [
+    "Supervisor_Alpha",
+    "Supervisor_Beta"
+  ],
+  "unidades": [
+    "UNIT_A",
+    "UNIT_B"
+  ]
+}

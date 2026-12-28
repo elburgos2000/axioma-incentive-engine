@@ -1,0 +1,180 @@
+{
+  "lobs": {
+    "UNIT_A": {
+      "nombre": "UNIT_A (Kestrel Telecom Mass 1)",
+      "sublobs": [
+        {
+          "id": "MASS_NLM",
+          "nombre": "MASS UNIT_A",
+          "antiguedades": [
+            "Antiguos",
+            "Nuevos",
+            "Todas"
+          ],
+          "base": 263400,
+          "moneda": "COP"
+        },
+        {
+          "id": "MASS_NLM_WAHA",
+          "nombre": "WAHA (Work At Home)",
+          "antiguedades": [
+            "Antiguos",
+            "Nuevos",
+            "Todas"
+          ],
+          "base": 263400,
+          "moneda": "COP"
+        },
+        {
+          "id": "EXP_XS_XC_FACTURA",
+          "nombre": "Experience XS / XC Factura",
+          "antiguedades": [
+            "Todas"
+          ],
+          "base": 300000,
+          "moneda": "COP"
+        },
+        {
+          "id": "EXP_XS_XC_EASY",
+          "nombre": "Experience XS / XC Easy",
+          "antiguedades": [
+            "Todas"
+          ],
+          "base": 263400,
+          "moneda": "COP"
+        },
+        {
+          "id": "EXP_XS_XC",
+          "nombre": "Experience XS / XC (General / Soho)",
+          "antiguedades": [
+            "Todas"
+          ],
+          "base": 263400,
+          "moneda": "COP"
+        },
+        {
+          "id": "PILOTO_FACTURA",
+          "nombre": "Ops_Member_1216",
+          "antiguedades": [
+            "Todas"
+          ],
+          "base": 300000,
+          "moneda": "COP"
+        },
+        {
+          "id": "PILOTO_LOGISTICA",
+          "nombre": "Ops_Member_1187",
+          "antiguedades": [
+            "Todas"
+          ],
+          "base": 263400,
+          "moneda": "COP"
+        },
+        {
+          "id": "EASY",
+          "nombre": "Easy (Front)",
+          "antiguedades": [
+            "Todas"
+          ],
+          "base": 500000,
+          "moneda": "COP"
+        },
+        {
+          "id": "EASY_BO",
+          "nombre": "Ops_Member_1289 (BackOffice)",
+          "antiguedades": [
+            "Todas"
+          ],
+          "base": 500000,
+          "moneda": "COP"
+        },
+        {
+          "id": "OTTS",
+          "nombre": "OTTs",
+          "antiguedades": [
+            "Antiguos",
+            "Nuevos",
+            "Todas"
+          ],
+          "base": 263400,
+          "moneda": "COP"
+        },
+        {
+          "id": "SOHO",
+          "nombre": "SOHO",
+          "antiguedades": [
+            "Antiguos",
+            "Nuevos",
+            "Todas"
+          ],
+          "base": 263400,
+          "moneda": "COP"
+        }
+      ]
+    },
+    "NLM_2": {
+      "nombre": "UNIT_A 2 (Kestrel Telecom Mass 2)",
+      "sublobs": [
+        {
+          "id": "NLM_2",
+          "nombre": "UNIT_A 2 (General)",
+          "antiguedades": [
+            "Antiguos",
+            "Nuevos",
+            "Todas"
+          ],
+          "base": 263500,
+          "moneda": "COP"
+        },
+        {
+          "id": "NEO_CONEXION",
+          "nombre": "Neo Conexión (Neo Grupal)",
+          "antiguedades": [
+            "Todas"
+          ],
+          "base": 447950,
+          "moneda": "COP",
+          "alias": "Neo Grupal"
+        },
+        {
+          "id": "MENTORIAS",
+          "nombre": "Mentorías",
+          "antiguedades": [
+            "Todas"
+          ],
+          "base": 263500,
+          "moneda": "COP",
+          "es_mentorias": true
+        }
+      ]
+    },
+    "NLM_PERU": {
+      "nombre": "UNIT_A PERÚ (Offshore)",
+      "sublobs": [
+        {
+          "id": "MASS_NLM_PERU",
+          "nombre": "MASS UNIT_A Perú",
+          "antiguedades": [
+            "Antiguos",
+            "Nuevos",
+            "Todas"
+          ],
+          "base": 339,
+          "moneda": "PEN"
+        }
+      ]
+    }
+  },
+  "rangos_antiguedad_oficiales": [
+    {"id": "TODAS", "nombre": "Todas las Antigüedades", "tipo": "TODAS"},
+    {"id": "MENOR_30_DIAS", "nombre": "Menor a 30 días", "tipo": "NUEVO", "etiqueta": "< 30 Días"},
+    {"id": "MAYOR_30_DIAS", "nombre": "Mayor a 30 días", "tipo": "NUEVO", "etiqueta": "> 30 Días"},
+    {"id": "ENTRE_1_Y_3_MESES", "nombre": "Entre 1 mes a 3 meses", "tipo": "NUEVO", "etiqueta": "1 a 3 Meses"},
+    {"id": "ENTRE_3_Y_6_MESES", "nombre": "Entre 3 meses a 6 meses", "tipo": "ANTIGUO", "etiqueta": "3 a 6 Meses"},
+    {"id": "ENTRE_6_Y_8_MESES", "nombre": "Entre 6 meses a 8 meses", "tipo": "ANTIGUO", "etiqueta": "6 a 8 Meses"},
+    {"id": "ENTRE_8_Y_12_MESES", "nombre": "Entre 8 meses a 12 meses", "tipo": "ANTIGUO", "etiqueta": "8 a 12 Meses"},
+    {"id": "MAYOR_12_MESES", "nombre": "Mayor a 12 meses", "tipo": "ANTIGUO", "etiqueta": "> 12 Meses"},
+    {"id": "NUEVOS_GENERAL", "nombre": "Todos los Nuevos (< 3 Meses)", "tipo": "NUEVO", "etiqueta": "Nuevos (< 3m)"},
+    {"id": "ANTIGUOS_GENERAL", "nombre": "Todos los Antiguos (≥ 3 Meses)", "tipo": "ANTIGUO", "etiqueta": "Antiguos (≥ 3m)"}
+  ]
+}

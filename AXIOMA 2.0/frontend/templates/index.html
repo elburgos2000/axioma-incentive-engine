@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>AXIOMA 2.0 &bull; Portal de Historial &amp; Modelos BonusEngine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css?v=20261215_4">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="brand">
+      <div class="logo-badge" aria-hidden="true">NC</div>
+      <div>
+        <h1>AXIOMA 2.0 &bull; Portal BonusEngine</h1>
+        <p>Historial Organizado, Modelos Oficiales &amp; Validación Operativa</p>
+      </div>
+    </div>
+
+    <div class="nav-controls">
+      <label class="sr-only" for="selectCorte">Periodo / Corte cargado</label>
+      <select id="selectCorte" class="corte-select" title="Seleccionar Periodo / Corte cargado">
+        <option value="">Cargando historial...</option>
+      </select>
+      <button type="button" class="btn btn-success" id="btnAbrirSubirCSV">
+        📤 Cargar CSV BonusEngine
+      </button>
+      <button type="button" class="btn btn-ghost" id="btnThemeToggle" aria-label="Cambiar tema claro u oscuro">
+        🌓 Tema
+      </button>
+    </div>
+  </header>
+
+  <!-- TABS ACCESSIBLE TABLIST -->
+  <div class="tabs-nav" role="tablist" aria-label="Secciones principales de AXIOMA 2.0">
+    <button type="button" role="tab" id="tabBtn-historial" data-panel="panel-historial" aria-selected="true">
+      📊 1. Historial por Agente
+    </button>
+    <button type="button" role="tab" id="tabBtn-resumen" data-panel="panel-resumen" aria-selected="false">
+      📈 2. Resumen Gerencial (LOB / TL / ACCM)
+    </button>
+    <button type="button" role="tab" id="tabBtn-validaciones" data-panel="panel-validaciones" aria-selected="false">
+      🚩 3. Validaciones &amp; Objeciones
+      <span id="badgeObjeciones" class="badge badge-danger" hidden>0</span>
+    </button>
+    <button type="button" role="tab" id="tabBtn-axioma" data-panel="panel-axioma" aria-selected="false">
+      📦 4. Imports (01–04) &amp; Plantillas PB
+    </button>
+    <button type="button" role="tab" id="tabBtn-conciliacion" data-panel="panel-conciliacion" aria-selected="false">
+      🎯 5. Conciliación 3 Vías (Match)
+    </button>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="container">
+
+    <!-- TARJETAS EJECUTIVAS DINÁMICAS -->
+    <section class="stats-grid" aria-label="Indicadores ejecutivos del corte">
+      <div class="stat-box">
+        <span class="stat-label">Colaboradores (Filtro)</span>
+        <span class="stat-value primary" id="statAgentes">0</span>
+        <span class="stat-sub" id="statAgentesSub">0 con bono · 0 en $0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Presupuesto Liquidado</span>
+        <span class="stat-value success" id="statMonto">$ 0</span>
+        <span class="stat-sub" id="statPromedio">Promedio: $ 0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Umbrales (Core)</span>
+        <span class="stat-value" id="statUmbrales">$ 0</span>
+        <span class="stat-sub" id="statLlavesSub">Llaves OK: 0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Modificadores</span>
+        <span class="stat-value warning" id="statModificadores">$ 0</span>
+        <span class="stat-sub">Impacto neto modificadores</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Pagos Unitarios / Ventas</span>
+        <span class="stat-value success" id="statVentas">$ 0</span>
+        <span class="stat-sub" id="statProrrateo">Prorrateo: $ 0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Validación Operación</span>
+        <span class="stat-value" id="statRevision">0 / 0</span>
+        <span class="stat-sub" id="statRevisionSub">0 conformes · 0 objeciones</span>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PANEL 1: HISTORIAL ORGANIZADO POR AGENTE                         -->
+    <!-- ================================================================ -->
+    <div id="panel-historial" role="tabpanel" aria-labelledby="tabBtn-historial">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🔎 Filtros en Cascada</h2>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnLimpiarFiltros">🧹 Limpiar filtros</button>
+            <button type="button" class="btn btn-success btn-sm" id="btnDescargarExcel">📥 Descargar Excel Organizado</button>
+          </div>
+        </div>
+
+        <div class="filters-grid">
+          <div class="filter-group">
+            <label for="fDirector">Director</label>
+            <select id="fDirector" class="input-control" data-cascade="director"><option value="TODOS">Todos</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="fAccm">ACCM</label>
+            <select id="fAccm" class="input-control" data-cascade="accm"><option value="TODOS">Todos</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="fSupervisor">Supervisor (TL)</label>
+            <select id="fSupervisor" class="input-control" data-cascade="supervisor"><option value="TODOS">Todos</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="fLob">LOB</label>
+            <select id="fLob" class="input-control" data-cascade="lob"><option value="TODOS">Todas</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="fSublob">SubLOB</label>
+            <select id="fSublob" class="input-control" data-filter="1"><option value="TODOS">Todas</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="fTenure">Antigüedad</label>
+            <select id="fTenure" class="input-control" data-filter="1"><option value="TODOS">Todas</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="fLlave">Llaves de Acceso</label>
+            <select id="fLlave" class="input-control" data-filter="1">
+              <option value="TODOS">Todas</option>
+              <option value="APROBADA">✅ Aprobadas</option>
+              <option value="PARCIAL">🟡 Parciales (50%)</option>
+              <option value="BLOQUEADA">⛔ Bloqueadas / Sin dato</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="fRevision">Validación</label>
+            <select id="fRevision" class="input-control" data-filter="1">
+              <option value="TODOS">Todos</option>
+              <option value="PENDIENTE">⏳ Pendientes</option>
+              <option value="CONFORME">✅ Conformes</option>
+              <option value="OBJECION">🚩 Con Objeción</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="fBuscar">Buscar (CCMS / Nombre)</label>
+            <input type="search" id="fBuscar" class="input-control" placeholder="Ej: 5812159 o Alarcon...">
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL DINÁMICO: MODELO(S) DE BONIFICACIÓN APLICADO(S) -->
+      <section class="card" id="panelModelosAplicados" hidden aria-labelledby="tituloModelosAplicados">
+        <div class="card-header" style="margin-block-end:0.75rem;">
+          <div>
+            <h2 class="card-title" id="tituloModelosAplicados">
+              📐 Modelo(s) de Bonificación Aplicado(s)
+              <span id="lblCountModelos" class="badge badge-primary">0</span>
+            </h2>
+            <p id="lblContextoModelos" style="font-size:0.78rem; color:var(--text-muted); margin-block-start:0.15rem;"></p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnToggleModelos" aria-expanded="true">Ocultar detalle</button>
+        </div>
+        <div id="gridModelosAplicados" class="modelos-grid"></div>
+      </section>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="captionTablaAgentes">
+            👥 Consolidado por Colaborador
+            <span id="lblCountTabla" class="badge badge-primary">0 registros</span>
+          </h2>
+          <span style="font-size:0.78rem; color:var(--text-muted);">
+            Haz clic en cualquier fila para abrir su <strong>Ficha 360°</strong> y marcar Conforme u Objeción.
+          </span>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="captionTablaAgentes" class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">CCMS</th>
+                <th scope="col">Colaborador</th>
+                <th scope="col">Supervisor</th>
+                <th scope="col">LOB / SubLOB</th>
+                <th scope="col">Tenure</th>
+                <th scope="col">Llaves</th>
+                <th scope="col" class="num-right">Umbrales</th>
+                <th scope="col" class="num-right">Modificadores</th>
+                <th scope="col" class="num-right">Pago Unitario</th>
+                <th scope="col" class="num-right">Prorrateo</th>
+                <th scope="col" class="num-right">Bono Total</th>
+                <th scope="col">Estado NC</th>
+                <th scope="col">Validación</th>
+                <th scope="col">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyHistorial">
+              <tr><td colspan="14" style="text-align:center; padding:2rem; color:var(--text-muted);">Cargando historial...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar">
+          <span id="lblPaginacion">Mostrando 0 de 0</span>
+          <div style="display:flex; gap:0.5rem;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnPrevPage">◀ Anterior</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnNextPage">Siguiente ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- PANEL 2: RESUMEN GERENCIAL                                       -->
+    <!-- ================================================================ -->
+    <div id="panel-resumen" role="tabpanel" aria-labelledby="tabBtn-resumen" hidden>
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="captionResumen">📈 Distribución Presupuestal &amp; Cumplimiento</h2>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <label for="selAgruparPor" style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">Agrupar por:</label>
+            <select id="selAgruparPor" class="input-control" style="inline-size:auto;">
+              <option value="lob">LOB</option>
+              <option value="sublob">SubLOB</option>
+              <option value="supervisor">Supervisor (TL)</option>
+              <option value="accm">ACCM</option>
+              <option value="director">Director</option>
+              <option value="site">Site</option>
+              <option value="ceco">Centro de Costo (CeCo)</option>
+            </select>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="captionResumen" class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Agrupación</th>
+                <th scope="col" class="num-right">Agentes</th>
+                <th scope="col" class="num-right">% Con Bono</th>
+                <th scope="col" class="num-right">Umbrales</th>
+                <th scope="col" class="num-right">Modificadores</th>
+                <th scope="col" class="num-right">Pago Unitario</th>
+                <th scope="col" class="num-right">Prorrateo</th>
+                <th scope="col" class="num-right">Total Liquidado</th>
+                <th scope="col" class="num-right">Promedio</th>
+                <th scope="col" style="min-inline-size:130px;">Peso Presupuesto</th>
+                <th scope="col">Revisión</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyResumen"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- PANEL 3: BANDEJA DE VALIDACIONES Y OBJECIONES                    -->
+    <!-- ================================================================ -->
+    <div id="panel-validaciones" role="tabpanel" aria-labelledby="tabBtn-validaciones" hidden>
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="captionValidaciones">🚩 Bandeja de Revisión Operativa &amp; Novedades Reportadas</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnRefrescarValidaciones">🔄 Actualizar</button>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="captionValidaciones" class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Estado</th>
+                <th scope="col">CCMS</th>
+                <th scope="col">Colaborador</th>
+                <th scope="col">LOB / SubLOB</th>
+                <th scope="col">Supervisor</th>
+                <th scope="col" class="num-right">Bono Total</th>
+                <th scope="col">Revisor</th>
+                <th scope="col">Comentario / Novedad</th>
+                <th scope="col">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyValidaciones">
+              <tr><td colspan="10" style="text-align:center; padding:2rem; color:var(--text-muted);">Aún no hay validaciones registradas.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- PANEL 4: MÓDULOS 2 & 3 — 4 IMPORTS + PLANTILLAS EXCEL PB         -->
+    <!-- ================================================================ -->
+    <div id="panel-axioma" role="tabpanel" aria-labelledby="tabBtn-axioma" hidden>
+      <div class="axioma-grid">
+        <!-- MÓDULO 2: SUBIR LOS 4 IMPORTS OFICIALES BonusEngine -->
+        <div class="card">
+          <h2 class="card-title" style="margin-block-end:0.45rem;">📦 Módulo 2: Subir los 4 Imports BonusEngine</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-block-end:0.85rem;">
+            Sube una <strong>carpeta completa</strong> con todas las subcarpetas, o ve eligiendo <strong>4 imports y luego otros 4</strong> para acumularlos en el mismo lote consolidado.
+          </p>
+          <div class="dropzone" style="margin-block-end:0.85rem;">
+            <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:0.5rem;">
+              <select id="selDestinoLoteImports" class="input-control" aria-label="Destino del lote de imports">
+                <option value="">🆕 Crear nuevo Lote Consolidado</option>
+              </select>
+              <input type="text" id="inputNombreLoteImports" class="input-control" placeholder="Nombre lote nuevo (opcional)">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnEliminarLoteImports" title="Eliminar lote seleccionado">🗑️</button>
+            </div>
+            <input type="file" id="input4Imports" accept=".txt,.tsv,.csv,.xlsx,.xlsm" multiple hidden>
+            <input type="file" id="inputCarpeta4Imports" webkitdirectory directory multiple hidden>
+            <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnElegir4Imports">📄 Elegir Archivos (4+)</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnElegirCarpetaImports">📁 Elegir Carpeta Completa</button>
+              <span id="lblColaImports" class="badge badge-neutral">0 archivos listos</span>
+            </div>
+            <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="btnSubir4Imports">🔍 Subir / Agregar y Auditar</button>
+              <span id="lblEstado4Imports" class="badge badge-neutral">Sin lote cargado</span>
+            </div>
+          </div>
+          <div id="boxAuditoriaImports"></div>
+        </div>
+
+        <!-- MÓDULO 3: SUBIR PLANTILLAS EXCEL PB ENVIADAS A OPERACIÓN -->
+        <div class="card">
+          <h2 class="card-title" style="margin-block-end:0.45rem;">📑 Módulo 3: Subir Plantillas Excel PB (Operación)</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-block-end:0.85rem;">
+            Soporta <strong>.xlsx, .xlsm y .xlsb</strong>. Puedes subir una <strong>carpeta completa</strong> o ir agregando plantillas una tras otra al mismo Consolidado PB del mes.
+          </p>
+          <div class="dropzone" style="margin-block-end:0.85rem;">
+            <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:0.5rem;">
+              <select id="selDestinoCargaPB" class="input-control" aria-label="Destino del consolidado PB">
+                <option value="">🆕 Crear nuevo Consolidado PB</option>
+              </select>
+              <input type="text" id="inputNombreCargaPB" class="input-control" placeholder="Nombre consolidado (opcional)">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnEliminarCargaPB" title="Eliminar consolidado PB seleccionado">🗑️</button>
+            </div>
+            <input type="file" id="inputExcelPB" accept=".xlsx,.xlsm,.xlsb" multiple hidden>
+            <input type="file" id="inputCarpetaPB" webkitdirectory directory multiple hidden>
+            <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnElegirExcelsPB">📄 Elegir Excels (.xlsx/.xlsm/.xlsb)</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnElegirCarpetaPB">📁 Elegir Carpeta PB</button>
+              <span id="lblColaPB" class="badge badge-neutral">0 excels listos</span>
+            </div>
+            <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-success" id="btnSubirExcelPB">📑 Subir / Agregar al Consolidado PB</button>
+              <span id="lblEstadoExcelPB" class="badge badge-neutral">Sin plantilla PB</span>
+            </div>
+          </div>
+          <div id="boxResumenPB"></div>
+        </div>
+      </div>
+
+      <!-- CATÁLOGO DE MODELOS .TXT AXIOMA -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="captionCatalogoModelos">
+              📘 Plantillas de Modelos AXIOMA (<code>.txt</code> / Consolidado)
+              <span id="lblCountCatalogo" class="badge badge-primary">0</span>
+            </h2>
+            <p style="font-size:0.78rem; color:var(--text-muted); margin-block-start:2px;">
+              Sube plantillas <code>.txt</code> de modelos para enriquecer automáticamente el panel de Modelos Aplicados en el Historial.
+            </p>
+          </div>
+          <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+            <input type="file" id="inputModelosTxt" accept=".txt,.tsv,.csv" multiple class="input-control" style="inline-size:auto;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnSubirModelos">⬆️ Cargar .txt</button>
+            <span id="lblEstadoModelosUpload" class="badge badge-neutral">Listo</span>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="captionCatalogoModelos" class="table-wrapper" style="max-block-size:280px;">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Cliente</th>
+                <th scope="col">LOB</th>
+                <th scope="col">SubLOB</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Antigüedad</th>
+                <th scope="col" class="num-right">Bono Base</th>
+                <th scope="col">Reglas</th>
+                <th scope="col">Periodo / Archivo</th>
+                <th scope="col">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyCatalogoModelos">
+              <tr><td colspan="9" style="text-align:center; padding:1.25rem; color:var(--text-muted);">Cargando catálogo...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- PANEL 5: CONCILIACIÓN TRIANGULAR (3 VÍAS)                        -->
+    <!-- ================================================================ -->
+    <div id="panel-conciliacion" role="tabpanel" aria-labelledby="tabBtn-conciliacion" hidden>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🎯 Conciliación Triangular (3 Vías)</h2>
+            <p style="font-size:0.79rem; color:var(--text-muted); margin-block-start:2px;">
+              Compara automáticamente <strong>Consolidado BonusEngine (.csv)</strong> ↔ <strong>4 Imports (03/04)</strong> ↔ <strong>Plantilla Excel PB</strong> agente por agente y KPI por KPI.
+            </p>
+          </div>
+          <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+            <label style="font-size:0.8rem; font-weight:600; display:inline-flex; align-items:center; gap:0.35rem; cursor:pointer;">
+              <input type="checkbox" id="chkOcultarBonoCero" checked> Ocultar PB en $0
+            </label>
+            <button type="button" class="btn btn-primary btn-sm" id="btnEjecutarMatch">⚡ Ejecutar Match</button>
+            <button type="button" class="btn btn-success btn-sm" id="btnDescargarMatchExcel">📥 Descargar Excel Conciliación</button>
+          </div>
+        </div>
+
+        <div class="filters-grid">
+          <div class="filter-group">
+            <label for="selMatchCorte">1. Consolidado BonusEngine</label>
+            <select id="selMatchCorte" class="input-control"></select>
+          </div>
+          <div class="filter-group">
+            <label for="selMatchImports">2. Lote 4 Imports (opcional)</label>
+            <select id="selMatchImports" class="input-control"><option value="">Sin lote seleccionado</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="selMatchPB">3. Plantilla Excel PB</label>
+            <select id="selMatchPB" class="input-control"><option value="">Sin plantilla PB</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="selMatchEstado">Estado Match</label>
+            <select id="selMatchEstado" class="input-control">
+              <option value="TODOS">Todos los estados</option>
+              <option value="SOLO_EN_PB">🔴 Solo en PB (Falta en NC)</option>
+              <option value="DIFERENCIA_BONO">⚠️ Diferencia en Bono ($)</option>
+              <option value="ALERTA_IMPORT">🟡 Alerta en Imports</option>
+              <option value="SOLO_EN_TP">🟠 Solo en BonusEngine</option>
+              <option value="MATCH_PERFECTO">✅ Match Perfecto</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="inputMatchBuscar">Buscar (CCMS / Nombre / SubLOB)</label>
+            <input type="search" id="inputMatchBuscar" class="input-control" placeholder="Filtrar resultados...">
+          </div>
+        </div>
+      </div>
+
+      <!-- TARJETAS DEL MATCH -->
+      <section class="stats-grid" aria-label="Resumen de Conciliación 3 Vías">
+        <div class="stat-box">
+          <span class="stat-label">Agentes Conciliados</span>
+          <span class="stat-value primary" id="mStatTotal">0</span>
+          <span class="stat-sub" id="mStatMatchPct">0% match perfecto</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">✅ Match Perfecto</span>
+          <span class="stat-value success" id="mStatOk">0</span>
+          <span class="stat-sub">Bono PB = Bono BonusEngine</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">⚠️ Diferencia en Bono</span>
+          <span class="stat-value warning" id="mStatDiff">0</span>
+          <span class="stat-sub">Revisar KPIs / Prorrateo</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">🔴 Faltantes en BonusEngine</span>
+          <span class="stat-value danger" id="mStatSoloPB">0</span>
+          <span class="stat-sub" id="mStatSoloTP">Solo en NC: 0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Total Excel PB</span>
+          <span class="stat-value" id="mStatMontoPB">$ 0</span>
+          <span class="stat-sub" id="mStatMontoTP">BonusEngine: $ 0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Diferencia Neta (NC - PB)</span>
+          <span class="stat-value" id="mStatDiffNeta">$ 0</span>
+          <span class="stat-sub">Descuadre total del alcance</span>
+        </div>
+      </section>
+
+      <!-- TABLA CONCILIACIÓN -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="captionMatch">📋 Resultado de Conciliación por Colaborador</h2>
+          <span style="font-size:0.78rem; color:var(--text-muted);">Haz clic en cualquier fila para comparar <strong>Excel PB | Import 04 | BonusEngine</strong> KPI por KPI.</span>
+        </div>
+        <div tabindex="0" role="region" aria-labelledby="captionMatch" class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">CCMS</th>
+                <th scope="col">Estado Match</th>
+                <th scope="col">Colaborador</th>
+                <th scope="col">Supervisor</th>
+                <th scope="col">LOB / SubLOB</th>
+                <th scope="col">Presencia (PB · 03 · 04 · NC)</th>
+                <th scope="col" class="num-right">Bono Excel PB</th>
+                <th scope="col" class="num-right">Bono BonusEngine</th>
+                <th scope="col" class="num-right">Diferencia</th>
+                <th scope="col" class="num-right">KPIs Diff</th>
+                <th scope="col">Detalle</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyMatch">
+              <tr><td colspan="11" style="text-align:center; padding:2rem; color:var(--text-muted);">Sube una Plantilla Excel PB (o Lote de 4 Imports) en la Pestaña 4 y haz clic en <strong>⚡ Ejecutar Match</strong>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================================================================== -->
+  <!-- NATIVE <dialog>: SUBIR NUEVO CSV BonusEngine                            -->
+  <!-- ==================================================================== -->
+  <dialog id="modalSubirCSV" class="dialog-sm" closedby="any" aria-labelledby="titleSubirCSV">
+    <div class="card-header">
+      <h1 id="titleSubirCSV" class="card-title">📤 Cargar Nuevo Historial CSV de BonusEngine</h1>
+      <form method="dialog"><button type="submit" class="btn btn-secondary btn-sm" aria-label="Cerrar">✕</button></form>
+    </div>
+    <p style="font-size:0.83rem; color:var(--text-muted); margin-block-end:1rem;">
+      Sube el CSV exportado de BonusEngine (ej. <code>NC Bonos data_27_11_2026.csv</code>). Se guarda como un nuevo corte en el historial local.
+    </p>
+    <div class="filter-group" style="margin-block-end:0.85rem;">
+      <label for="inputNombreCorte">Nombre del Corte (opcional)</label>
+      <input type="text" id="inputNombreCorte" class="input-control" placeholder="Ej: Noviembre 2026 - Pre-cierre 27" autofocus>
+    </div>
+    <div class="filter-group" style="margin-block-end:1rem;">
+      <label for="inputArchivoCSV">Archivo CSV</label>
+      <input type="file" id="inputArchivoCSV" accept=".csv,.txt" class="input-control">
+    </div>
+    <p id="statusSubirCSV" style="font-size:0.8rem; color:var(--danger); min-block-size:1.2em; margin-block-end:0.6rem;"></p>
+    <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+      <form method="dialog"><button type="submit" class="btn btn-secondary">Cancelar</button></form>
+      <button type="button" class="btn btn-success" id="btnConfirmarCSV">Guardar y Organizar</button>
+    </div>
+  </dialog>
+
+  <!-- ==================================================================== -->
+  <!-- NATIVE <dialog>: FICHA 360° DEL COLABORADOR                          -->
+  <!-- ==================================================================== -->
+  <dialog id="modalFicha360" closedby="any" aria-labelledby="fichaTitulo">
+    <div class="card-header" style="border-block-end:1px solid var(--border); padding-block-end:0.85rem;">
+      <div>
+        <h1 id="fichaTitulo" style="font-size:1.15rem; font-weight:800;">Ficha 360°</h1>
+        <p id="fichaSubtitulo" style="font-size:0.8rem; color:var(--text-muted); margin-block-start:0.2rem;"></p>
+      </div>
+      <form method="dialog"><button type="submit" class="btn btn-secondary btn-sm" autofocus>✕ Cerrar</button></form>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:0.7rem; margin-block-end:1.1rem;">
+      <div class="stat-box" style="padding:0.75rem;">
+        <span class="stat-label">Supervisor / ACCM</span>
+        <strong id="fichaJerarquia" style="font-size:0.83rem;">—</strong>
+        <span class="stat-sub" id="fichaDirector">—</span>
+      </div>
+      <div class="stat-box" style="padding:0.75rem;">
+        <span class="stat-label">Site &amp; Centro Costo</span>
+        <strong id="fichaSite" style="font-size:0.83rem;">—</strong>
+        <span class="stat-sub" id="fichaCeco">—</span>
+      </div>
+      <div class="stat-box" style="padding:0.75rem;">
+        <span class="stat-label">Flujo BonusEngine</span>
+        <strong id="fichaNextStep" style="font-size:0.83rem;">—</strong>
+        <span class="stat-sub" id="fichaLastStep">—</span>
+      </div>
+      <div class="stat-box" style="padding:0.75rem; background:var(--success-soft); border-color:var(--success);">
+        <span class="stat-label" style="color:var(--success);">Bono Total Liquidado</span>
+        <strong id="fichaBonoTotal" class="mono" style="font-size:1.3rem; color:var(--success);">$ 0</strong>
+        <span class="stat-sub" id="fichaPeriodo">—</span>
+      </div>
+    </div>
+
+    <div id="fichaKpisContainer" style="margin-block-end:1.1rem;"></div>
+
+    <div style="border:1px solid var(--border); border-radius:10px; padding:1rem; background:var(--surface-subtle);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-block-end:0.65rem; flex-wrap:wrap; gap:0.5rem;">
+        <strong style="font-size:0.88rem;">📝 Validación de Operación (¿Está bien este bono?)</strong>
+        <span id="fichaEstadoValBadge"></span>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 2fr; gap:0.65rem; margin-block-end:0.7rem;">
+        <input type="text" id="valRevisor" class="input-control" placeholder="Tu nombre o CCMS (ej: Ops_Member_1253)" aria-label="Nombre del revisor">
+        <input type="text" id="valComentario" class="input-control" placeholder="Observación o novedad (ej: Falta incapacidad 2 días...)" aria-label="Comentario de validación">
+      </div>
+      <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success btn-sm" data-val-estado="CONFORME">✅ Marcar Conforme</button>
+        <button type="button" class="btn btn-danger btn-sm" data-val-estado="OBJECION">🚩 Reportar Objeción</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-val-estado="PENDIENTE">⏳ Dejar Pendiente</button>
+        <span id="fichaValMsg" style="font-size:0.8rem; font-weight:600; color:var(--success);"></span>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================================================================== -->
+  <!-- NATIVE <dialog>: DETALLE COMPLETO DEL MODELO DE BONIFICACIÓN         -->
+  <!-- ==================================================================== -->
+  <dialog id="modalDetalleModelo" closedby="any" aria-labelledby="modModeloTitulo">
+    <div class="card-header" style="border-block-end:1px solid var(--border); padding-block-end:0.85rem;">
+      <div>
+        <h1 id="modModeloTitulo" style="font-size:1.15rem; font-weight:800;">Modelo de Bonificación</h1>
+        <p id="modModeloSubtitulo" style="font-size:0.8rem; color:var(--text-muted); margin-block-start:0.2rem;"></p>
+      </div>
+      <form method="dialog"><button type="submit" class="btn btn-secondary btn-sm" autofocus>✕ Cerrar</button></form>
+    </div>
+    <div id="modModeloBody"></div>
+  </dialog>
+
+  <!-- ==================================================================== -->
+  <!-- NATIVE <dialog>: COMPARACIÓN 3 VÍAS KPI POR KPI                      -->
+  <!-- ==================================================================== -->
+  <dialog id="modalDetalleMatch" closedby="any" aria-labelledby="modMatchTitulo">
+    <div class="card-header" style="border-block-end:1px solid var(--border); padding-block-end:0.85rem;">
+      <div>
+        <h1 id="modMatchTitulo" style="font-size:1.15rem; font-weight:800;">Comparación 3 Vías</h1>
+        <p id="modMatchSubtitulo" style="font-size:0.8rem; color:var(--text-muted); margin-block-start:0.2rem;"></p>
+      </div>
+      <form method="dialog"><button type="submit" class="btn btn-secondary btn-sm" autofocus>✕ Cerrar</button></form>
+    </div>
+    <div id="modMatchBody"></div>
+  </dialog>
+
+  <!-- POPOVER TOAST REGION (Top-layer manual popover + ARIA live fallback) -->
+  <div role="region" aria-label="Notificaciones">
+    <div id="toast" class="toast-popover" popover="manual">
+      <span id="toastText"></span>
+      <button type="button" class="btn btn-ghost btn-sm" popovertarget="toast" popovertargetaction="hide" aria-label="Cerrar notificación">✕</button>
+    </div>
+    <p class="sr-only">Anuncios del sistema</p>
+    <div id="liveAnnouncer" class="sr-only" aria-live="polite"></div>
+  </div>
+
+  <script src="/static/js/app.js?v=20261215_4"></script>
+</body>
+</html>

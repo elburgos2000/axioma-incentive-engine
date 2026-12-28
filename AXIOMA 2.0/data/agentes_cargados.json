@@ -1,0 +1,23 @@
+[
+  {
+    "id": "EMP_001",
+    "nombre": "Agent_Demo_01",
+    "supervisor": "Supervisor_Alpha",
+    "campana": "UNIT_A",
+    "estado": "ACTIVO"
+  },
+  {
+    "id": "EMP_002",
+    "nombre": "Agent_Demo_02",
+    "supervisor": "Supervisor_Alpha",
+    "campana": "UNIT_A",
+    "estado": "ACTIVO"
+  },
+  {
+    "id": "EMP_003",
+    "nombre": "Agent_Demo_03",
+    "supervisor": "Supervisor_Beta",
+    "campana": "UNIT_B",
+    "estado": "ACTIVO"
+  }
+]

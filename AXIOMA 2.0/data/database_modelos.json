@@ -1,0 +1,12 @@
+{
+  "EMP_001": {
+    "nombre": "Agent_Demo_01",
+    "modelo": "MODEL_STANDARD",
+    "supervisor": "Supervisor_Alpha"
+  },
+  "EMP_002": {
+    "nombre": "Agent_Demo_02",
+    "modelo": "MODEL_GROWTH",
+    "supervisor": "Supervisor_Beta"
+  }
+}
